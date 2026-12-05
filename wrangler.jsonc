@@ -1,0 +1,12 @@
+{
+  // Worker de solo archivos estáticos: no lleva código, Cloudflare sirve lo que hay en dist/.
+  // "name" debe ser igual al nombre del Worker en el panel de Cloudflare.
+  "name": "landing-page-store",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    // Carpeta que arma scripts/build_page.py (comando de build en Cloudflare)
+    "directory": "./dist",
+    // Para rutas que no existen, responde 404 con la página 404.html
+    "not_found_handling": "404-page"
+  }
+}

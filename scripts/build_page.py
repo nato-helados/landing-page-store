@@ -1,5 +1,6 @@
 """Arma index.html y 404.html como archivos únicos, con CSS, JS, catálogo, fuentes e imágenes incrustados,
-y genera sitemap.xml.
+y genera sitemap.xml y robots.txt. Copia todo lo publicable a dist/, que es la carpeta
+que sube Cloudflare (ver wrangler.jsonc).
 
 Así la página se ve completa aunque se abra sola: con doble clic, desde una vista previa,
 adjunta en un correo o copiada a otra carpeta.
@@ -12,11 +13,17 @@ index.html, 404.html y sitemap.xml se regeneran con este script.
 """
 import base64
 import datetime
+import os
 import pathlib
 import re
+import shutil
 
-# Dirección pública del sitio, con / al final. Cámbiala si usas un dominio propio.
-SITE_URL = 'https://nato-helados.github.io/landing-page-store/'
+# Dirección pública del sitio. En Cloudflare se define con la variable de build SITE_URL;
+# si no existe, se usa este valor por defecto.
+SITE_URL = os.environ.get('SITE_URL', 'https://nato-helados.github.io/landing-page-store/').strip().rstrip('/') + '/'
+
+# Archivos que se publican (todo lo demás del repositorio se queda fuera del sitio)
+PUBLICAR = ['index.html', '404.html', 'sitemap.xml', 'robots.txt']
 
 PAGINAS = [
     ('plantilla.html', 'index.html'),
@@ -90,13 +97,23 @@ def sitemap():
         '</urlset>\n'
     )
     (ROOT / 'sitemap.xml').write_text(xml, encoding='utf-8')
-    print(f'sitemap.xml listo: {SITE_URL}')
+    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n', encoding='utf-8')
+    print(f'sitemap.xml y robots.txt listos: {SITE_URL}')
+
+
+def copiar_a_dist():
+    dist = ROOT / 'dist'
+    dist.mkdir(exist_ok=True)
+    for nombre in PUBLICAR:
+        shutil.copy2(ROOT / nombre, dist / nombre)
+    print(f'dist/ listo con: {", ".join(PUBLICAR)}')
 
 
 def main():
     for plantilla, salida in PAGINAS:
         armar(plantilla, salida)
     sitemap()
+    copiar_a_dist()
 
 
 if __name__ == '__main__':

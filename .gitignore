@@ -6,6 +6,7 @@
 !/index.html
 !/404.html
 !/sitemap.xml
+!/robots.txt
 
 # Fuentes de la web
 !/plantilla.html
@@ -18,6 +19,9 @@
 # Documentación y configuración del repositorio
 !/README.md
 !/.gitignore
+
+# Configuración del despliegue en Cloudflare Workers
+!/wrangler.jsonc
 
 # Aunque estén dentro de las carpetas permitidas, nunca subir:
 *.xlsx
@@ -39,3 +43,7 @@ desktop.ini
 .vscode/
 .idea/
 node_modules/
+
+# Carpeta generada por el build (Cloudflare la arma en cada despliegue)
+/dist/
+.wrangler/

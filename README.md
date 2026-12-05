@@ -33,3 +33,14 @@ Para un sabor nuevo, agrega su código en `SABORES` dentro del script (nombre, c
 ## Pendiente
 - Las fotos vienen de capturas de las redes (480×600). Para producción conviene usar los originales.
 - El pedido no cobra en línea: arma el mensaje y lo abre en WhatsApp.
+
+## Despliegue en Cloudflare Workers
+Cada push a `main` se publica solo, con Workers Builds. Configuración en el panel del Worker
+(Settings → Build):
+- Build command: `python3 scripts/build_page.py`
+- Deploy command: `npx wrangler deploy`
+- Root directory: vacío (raíz del repositorio)
+- Variable de build `SITE_URL`: la dirección pública del sitio, para el sitemap y robots.txt.
+
+El build arma `dist/` solo con `index.html`, `404.html`, `sitemap.xml` y `robots.txt`;
+plantillas, scripts y demás archivos no se publican. La configuración está en `wrangler.jsonc`.
