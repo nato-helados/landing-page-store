@@ -37,7 +37,8 @@ Para un sabor nuevo, agrega su código en `SABORES` dentro del script (nombre, c
 ## Despliegue en Cloudflare Workers
 Cada push a `main` se publica solo, con Workers Builds. Configuración en el panel del Worker
 (Settings → Build):
-- Build command: `python3 scripts/build_page.py`
+- Build command: puede quedar vacío. `wrangler.jsonc` ya le indica a Wrangler que corra
+  `python3 scripts/build_page.py` antes de desplegar.
 - Deploy command: `npx wrangler deploy`
 - Root directory: vacío (raíz del repositorio)
 - Variable de build `SITE_URL`: la dirección pública del sitio, para el sitemap y robots.txt.

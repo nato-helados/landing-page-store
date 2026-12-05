@@ -3,6 +3,11 @@
   // "name" debe ser igual al nombre del Worker en el panel de Cloudflare.
   "name": "landing-page-store",
   "compatibility_date": "2026-12-05",
+  // Wrangler corre este comando antes de desplegar: arma dist/ desde las plantillas.
+  // Así el despliegue no depende del "Build command" del panel de Cloudflare.
+  "build": {
+    "command": "python3 scripts/build_page.py"
+  },
   "assets": {
     // Carpeta que arma scripts/build_page.py (comando de build en Cloudflare)
     "directory": "./dist",
