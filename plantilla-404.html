@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Página no encontrada | Nato Helados</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0A4C28">
+  <link rel="icon" href="assets/img/logo-nato-256.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-404">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="./" data-home="" aria-label="Nato Helados, inicio">
+        <img src="assets/img/logo-nato-256.png" alt="Nato Helados" width="64" height="66">
+      </a>
+      <nav class="nav" aria-label="Secciones">
+        <a href="./#vitrina" data-home="#vitrina">Sabores</a>
+        <a href="./#mayoristas" data-home="#mayoristas">Para negocios</a>
+        <a href="./#encuentranos" data-home="#encuentranos">Encuéntranos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="hero notfound">
+    <div class="hero__text">
+      <h1 class="hero__title notfound__title">Esta bandeja está vacía</h1>
+      <p class="hero__lead">No encontramos la página que buscas (error 404). Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+      <div class="hero__actions">
+        <a class="btn btn--solid" href="./" data-home="">Ir al inicio</a>
+        <a class="btn btn--line" href="./#vitrina" data-home="#vitrina">Ver los sabores</a>
+      </div>
+      <p class="notfound__help">¿Buscabas algo en especial? Escríbenos al <a href="https://wa.me/51967163777" target="_blank" rel="noopener">967 163 777</a> por WhatsApp.</p>
+    </div>
+
+    <figure class="dome" aria-hidden="true">
+      <svg class="dome__arc" viewBox="0 0 400 400">
+        <path d="M41 300 A188 188 0 1 1 359 300" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <div class="dome__photo notfound__stage">
+        <svg class="notfound__tub" viewBox="0 0 320 210">
+          <rect x="6" y="10" width="308" height="190" rx="26" fill="#FFFFFF" stroke="#DCE7E8" stroke-width="4"/>
+          <rect x="26" y="28" width="268" height="150" rx="16" fill="#EEF6F6"/>
+          <path d="M40 150 q30 -8 60 0" fill="none" stroke="#D5E8EA" stroke-width="6" stroke-linecap="round"/>
+          <path d="M150 60 q40 -10 90 2" fill="none" stroke="#D5E8EA" stroke-width="6" stroke-linecap="round"/>
+          <path d="M236 150 c10 -14 34 -14 40 0 c4 10 -8 16 -22 16 c-14 0 -22 -6 -18 -16Z" fill="#A5CCD1"/>
+        </svg>
+      </div>
+      <svg class="dome__cherry" viewBox="0 0 120 120">
+        <path d="M58 62c6-22 22-40 50-48" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+        <path d="M104 8c6-2 12 0 12 4s-8 6-14 5Z" fill="currentColor"/>
+        <path d="M20 60c4-12 22-16 36-10 14 6 18 20 12 34-6 14-22 20-36 14C18 92 15 74 20 60Z" fill="currentColor"/>
+      </svg>
+      <svg class="dome__base" viewBox="0 0 400 60">
+        <path d="M20 6 C 34 20, 40 34, 56 44 C 150 20, 250 20, 344 44 C 360 34, 366 20, 380 6" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </figure>
+  </main>
+
+  <footer class="footer footer--compact">
+    <div class="wrap footer__bottom">
+      <p>Nato Helados. Helados artesanales, venta por mayor y menor. <a href="tel:+51967163777">967 163 777</a>, <a href="mailto:natohelados@gmail.com">natohelados@gmail.com</a></p>
+      <p>© <span data-year>2026</span> Nato Helados</p>
+    </div>
+  </footer>
+
+  <script>
+    // Enlaces al inicio que funcionan en un dominio propio, en GitHub Pages (/landing-page-store/) y abriendo el archivo local.
+    (function () {
+      var home = '/';
+      var seg = location.pathname.split('/').filter(Boolean)[0];
+      if (location.protocol === 'file:') home = 'index.html';
+      else if (/\.github\.io$/.test(location.hostname) && seg) home = '/' + seg + '/';
+      document.querySelectorAll('[data-home]').forEach(function (a) { a.href = home + a.getAttribute('data-home'); });
+      document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+    })();
+  </script>
+</body>
+</html>

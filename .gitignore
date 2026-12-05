@@ -1,0 +1,41 @@
+# Repositorio del frontend de Nato Helados.
+# Se ignora todo por defecto y solo se suben los archivos de la web listados abajo.
+/*
+
+# Páginas publicadas (generadas por scripts/build_page.py)
+!/index.html
+!/404.html
+!/sitemap.xml
+
+# Fuentes de la web
+!/plantilla.html
+!/plantilla-404.html
+!/css/
+!/js/
+!/assets/
+!/scripts/
+
+# Documentación y configuración del repositorio
+!/README.md
+!/.gitignore
+
+# Aunque estén dentro de las carpetas permitidas, nunca subir:
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.zip
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.log
+*.bak
+*.tmp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
