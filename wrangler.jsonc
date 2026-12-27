@@ -1,17 +1,14 @@
 {
-  // Worker de solo archivos estáticos: no lleva código, Cloudflare sirve lo que hay en dist/.
   // "name" debe ser igual al nombre del Worker en el panel de Cloudflare.
-  "name": "landing-page-store",
+  "name": "natohelados",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-05",
-  // Wrangler corre este comando antes de desplegar: arma dist/ desde las plantillas.
-  // Así el despliegue no depende del "Build command" del panel de Cloudflare.
-  "build": {
-    "command": "python3 scripts/build_page.py"
-  },
-  "assets": {
-    // Carpeta que arma scripts/build_page.py (comando de build en Cloudflare)
-    "directory": "./dist",
-    // Para rutas que no existen, responde 404 con la página 404.html
-    "not_found_handling": "404-page"
-  }
+  // Wrangler corre este comando antes de desplegar: arma dist/ (estilos, fotos, código del navegador).
+  "build": { "command": "python3 scripts/build_page.py" },
+  "assets": { "directory": "./dist" },
+  // Base de datos: sabores, precios, stock, administrador y Libro de Reclamaciones.
+  "d1_databases": [{ "binding": "DB", "database_name": "natohelados", "database_id": "501f66b6-cdab-4c30-b1a7-6f74ea8e22e0", "migrations_dir": "migraciones" }],
+  // Dirección pública. Al pasar a natohelados.com, se cambia solo aquí.
+  "vars": { "SITIO": "https://natohelados.whapgo.com" },
+  "observability": { "enabled": true }
 }

@@ -1,439 +1,148 @@
-/* Nato Helados: vitrina y pedido por WhatsApp (vanilla JS, sin dependencias). */
+// Web de Nato Helados: menú, carrusel, vitrina, pedido por WhatsApp, galería y Libro de Reclamaciones.
 (() => {
-  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const soles = (n) => 'S/ ' + (Number.isInteger(n) ? n : n.toFixed(2));
+  const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const guardado = { leer(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, poner(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } }, quitar(k) { try { localStorage.removeItem(k); } catch { /* sin almacenamiento */ } } };
+  let tAviso;
+  const avisar = (t) => { const a = $('[data-aviso]'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2600); };
 
-  const WHATSAPP = '51967163777';
-  const STORAGE_KEY = 'nato-pedido-v1';
-  const CONSENT_KEY = 'nato-cookies-v1';
-  const catalogo = Array.isArray(window.CATALOGO) ? window.CATALOGO : [];
-  const porId = new Map(catalogo.map(p => [p.id, p]));
+  // Menú
+  const menu = $('#menu'), mBtn = $('.menu-btn');
+  const cerrarSubs = (menos) => $$('.con-sub > button').forEach((b) => b !== menos && b.setAttribute('aria-expanded', 'false'));
+  const ponerMenu = (si) => { menu.classList.toggle('abierto', si); mBtn.setAttribute('aria-expanded', si); document.body.style.overflow = si ? 'hidden' : ''; };
+  mBtn.addEventListener('click', () => ponerMenu(!menu.classList.contains('abierto')));
+  menu.addEventListener('click', (e) => { const b = e.target.closest('.con-sub > button'); if (b) { const si = b.getAttribute('aria-expanded') !== 'true'; cerrarSubs(b); b.setAttribute('aria-expanded', si); } else if (e.target.closest('a')) ponerMenu(false); });
+  if (matchMedia('(hover: hover) and (min-width: 1141px)').matches) $$('.con-sub').forEach((li) => { li.addEventListener('pointerenter', () => { cerrarSubs(); $('button', li).setAttribute('aria-expanded', 'true'); }); li.addEventListener('pointerleave', () => cerrarSubs()); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.con-sub')) cerrarSubs(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { cerrarSubs(); ponerMenu(false); } });
 
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-  const soles = n => 'S/ ' + n.toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-  const normal = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const bandejas = n => n === 1 ? '1 bandeja' : n + ' bandejas';
-  const BASES = { crema: 'De crema', agua: 'Al agua', vegetal: 'Leche vegetal' };
+  // Ventanas
+  document.addEventListener('click', (e) => { const c = e.target.closest('[data-cerrar]'); if (c) c.closest('dialog').close(); else if (e.target.matches?.('dialog')) e.target.close(); });
 
-  /* ---------- Bandeja dibujada (vista desde arriba) ---------- */
+  // Portada
+  $$('[data-carrusel]').forEach((c) => {
+    const riel = $('[data-riel]', c), lam = [...riel.children], pts = $$('[data-lam]', c), bP = $('[data-pausa]', c);
+    let i = 0, corre = !calma, encima = false;
+    const ir = (n) => { i = (n + lam.length) % lam.length; riel.scrollTo({ left: i * riel.clientWidth, behavior: calma ? 'auto' : 'smooth' }); };
+    const marcar = () => { i = Math.round(riel.scrollLeft / riel.clientWidth); pts.forEach((p, k) => (k === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current'))); lam.forEach((l, k) => { l.inert = k !== i; }); c.classList.toggle('sobre-verde', lam[i].classList.contains('lam--verde')); };
+    const pintar = () => { bP.setAttribute('aria-label', corre ? 'Pausar' : 'Reproducir'); $('path', bP).setAttribute('d', corre ? 'M9 6v12M15 6v12' : 'm9 6 9 6-9 6V6Z'); };
+    let t; riel.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(marcar, 90); }, { passive: true });
+    c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.ir) ir(i + Number(b.dataset.ir)); else if (b.dataset.lam) ir(Number(b.dataset.lam)); else if (b === bP) { corre = !corre; pintar(); } });
+    c.addEventListener('pointerenter', () => { encima = true; }); c.addEventListener('pointerleave', () => { encima = false; });
+    setInterval(() => { if (corre && !encima && !document.hidden && !c.contains(document.activeElement) && riel.getBoundingClientRect().bottom > 0) ir(i + 1); }, 6500);
+    addEventListener('resize', () => riel.scrollTo({ left: i * riel.clientWidth, behavior: 'instant' }));
+    marcar(); pintar();
+  });
 
-  function rng(seed) {
-    let h = 2166136261;
-    for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-    return () => {
-      h += 0x6D2B79F5;
-      let t = h;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  // Tira de recién hechos
+  $$('[data-tira]').forEach((s) => { const l = $('[data-tira-lista]', s); s.addEventListener('click', (e) => { const b = e.target.closest('[data-mover]'); if (b) l.scrollBy({ left: Number(b.dataset.mover) * l.clientWidth * 0.7, behavior: calma ? 'auto' : 'smooth' }); }); });
+
+  // Vitrina: los puestos de cada filtro ya vienen en el HTML
+  $$('[data-vitrina]').forEach((v) => {
+    const lista = $('[data-sabores]', v), mas = $('[data-mas]', v), q = $('[data-buscar]', v);
+    const items = [...lista.children].map((el) => ({ el, p: JSON.parse(el.dataset.puestos), n: el.dataset.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '') }));
+    let filtro = $('[aria-pressed=true]', v).dataset.filtro, todo = false;
+    const pintar = () => {
+      const cols = getComputedStyle(lista).gridTemplateColumns.split(' ').length, tope = cols * (cols < 3 ? 4 : 3);
+      const t = q.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const va = items.filter((x) => (t ? x.n.includes(t) : x.p[filtro] !== undefined)).sort((a, b) => (t ? a.p.todos - b.p.todos : a.p[filtro] - b.p[filtro]));
+      items.forEach((x) => { x.el.hidden = true; });
+      va.forEach((x, k) => { x.el.hidden = !todo && !t && k >= tope; lista.append(x.el); });
+      const cabe = todo || va.length <= tope; mas.hidden = !!t || (cabe && filtro !== 'pedidos'); mas.textContent = cabe ? 'Ver todos los sabores' : `Ver ${va.length - tope} más`; mas.dataset.va = cabe ? 'todos' : '';
+      $('[data-sin-res]', v).hidden = va.length > 0; $('[data-nota-vegetal]', v).hidden = filtro !== 'vegetal' || !!t;
+      $$('[data-filtro]', v).forEach((b) => b.setAttribute('aria-pressed', !t && b.dataset.filtro === filtro));
+    };
+    v.addEventListener('click', (e) => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; todo = false; q.value = ''; pintar(); } else if (e.target === mas) { if (mas.dataset.va) filtro = 'todos'; todo = true; pintar(); } });
+    q.addEventListener('input', pintar); pintar();
+    document.addEventListener('click', (e) => { const a = e.target.closest('[data-ver-filtro]'); if (a) $(`[data-filtro="${a.dataset.verFiltro}"]`, v).click(); });
+  });
+
+  // Catálogo en el navegador (nombre y precio), para el pedido y las presentaciones
+  let cat; const catalogo = () => (cat ||= fetch('/api/catalogo').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch((e) => { cat = null; throw e; }));
+
+  // Pedido
+  // Mismas claves y formato que la primera versión, para no perder pedidos ya guardados.
+  const K = 'nato-pedido-v1', KG = 'nato-cookies-v1';
+  const respuesta = () => { try { return localStorage.getItem(KG); } catch { return null; } };
+  const responder = (v) => { try { localStorage.setItem(KG, v); } catch { /* sin almacenamiento */ } };
+  let pedido = {}; try { pedido = Object.fromEntries((guardado.leer(K) || []).filter(([k, n]) => /^[A-Z0-9]{2,6}$/.test(k) && n > 0)); } catch { /* dato viejo o dañado */ }
+  const cliente = { tipo: 'para mi casa', nombre: '', distrito: '' };
+  const cuenta = () => Object.values(pedido).reduce((a, b) => a + b, 0);
+  const salvar = () => { if (respuesta() === 'aceptado') guardado.poner(K, Object.entries(pedido)); const b = $('[data-cuenta]'); b.textContent = cuenta(); b.hidden = !cuenta(); };
+  const cj = $('#pedido');
+  async function pintarPedido() {
+    const c = $('[data-pedido]');
+    if (!cuenta()) { c.innerHTML = '<div class="vacio"><p>Todavía no agregas sabores.</p><a class="btn" href="/helados-artesanales/">Elegir sabores</a></div>'; return; }
+    let d; try { d = await catalogo(); } catch { c.innerHTML = '<div class="vacio"><p>No pudimos cargar los precios. Revisa tu conexión y vuelve a abrir el pedido.</p></div>'; return; }
+    const lin = Object.entries(pedido).map(([k, n]) => [d.sabores[k], n, k]).filter(([s, , k]) => s || (delete pedido[k], false));
+    const total = lin.reduce((a, [s, n]) => a + s.precio * n, 0);
+    c.innerHTML = lin.map(([s, n, k]) => `<div class="linea"><span class="circulo"><img src="${esc(s.img)}" alt="" width="60" height="60"></span><div>${esc(s.nombre)}<small>Bandeja de ${d.litros} L, ${soles(s.precio)}</small></div><div class="cant"><button type="button" data-menos="${esc(k)}" aria-label="Quitar una de ${esc(s.nombre)}">−</button><output>${n}</output><button type="button" data-mas1="${esc(k)}" aria-label="Sumar una de ${esc(s.nombre)}">+</button></div></div>`).join('')
+      + `<p class="total"><span>Total</span><strong>${soles(total)}</strong></p><p class="fino">Si compras por mayor, te confirmamos el precio con descuento.</p><fieldset class="tipo"><legend>¿Para qué es el pedido?</legend>${[['para mi casa', 'Para casa'], ['para mi negocio', 'Para mi negocio'], ['para un evento', 'Para un evento']].map(([v, t]) => `<label><input type="radio" name="tipo" value="${v}"${cliente.tipo === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</fieldset><label class="campo"><span>Tu nombre</span><input name="nombre" autocomplete="name" maxlength="60" value="${esc(cliente.nombre)}"></label><label class="campo"><span>Distrito o ciudad de entrega</span><input name="distrito" autocomplete="address-level2" maxlength="60" value="${esc(cliente.distrito)}"></label><button type="button" class="btn" data-enviar>Enviar pedido por WhatsApp</button><p class="fino">Te confirmamos disponibilidad, entrega y forma de pago.</p>`;
+    c.oninput = (e) => { if (e.target.name in cliente) cliente[e.target.name] = e.target.value; };
+    c.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.menos) { const k = b.dataset.menos; if (--pedido[k] <= 0) delete pedido[k]; salvar(); pintarPedido(); }
+      else if (b.dataset.mas1) { pedido[b.dataset.mas1]++; salvar(); pintarPedido(); }
+      else if ('enviar' in b.dataset) { const t = [`Hola Nato Helados, quiero hacer un pedido ${cliente.tipo}:`, '', ...lin.map(([s, n]) => `• ${n} ${n === 1 ? 'bandeja' : 'bandejas'} de ${s.nombre} (${soles(s.precio)} c/u) = ${soles(s.precio * n)}`), '', `Total: ${soles(total)}`, cliente.nombre.trim() && `Nombre: ${cliente.nombre.trim()}`, cliente.distrito.trim() && `Distrito de entrega: ${cliente.distrito.trim()}`]; open(`https://wa.me/${d.whatsapp}?text=${encodeURIComponent(t.filter((x, i) => x || i === 1 || i === lin.length + 2).join('\n'))}`, '_blank', 'noopener'); }
     };
   }
-
-  const TOPPINGS = {
-    chips:    { n: 26, colors: ['#3B2416', '#2A190F'], shape: 'chunk', size: [2.2, 4] },
-    nuts:     { n: 18, colors: ['#C89B5E', '#A97B43', '#E2C28F'], shape: 'nut', size: [2.6, 4.2] },
-    fruit:    { n: 16, colors: ['#C8243F', '#A3172F', '#E0516A'], shape: 'blob', size: [2.6, 4.6] },
-    berry:    { n: 20, colors: ['#3B2252', '#5A2A6E', '#7A2048'], shape: 'dot', size: [1.8, 3.2] },
-    seeds:    { n: 34, colors: ['#1E140D', '#3A2A1C'], shape: 'seed', size: [1, 1.7] },
-    flakes:   { n: 26, colors: ['#FFFFFF', '#FBF6EA'], shape: 'flake', size: [2, 4] },
-    raisins:  { n: 16, colors: ['#4A2216', '#5E2D1C'], shape: 'nut', size: [2.4, 3.6] },
-    candy:    { n: 22, colors: ['#D7263D', '#2E9E4A', '#F29E1F', '#8A4B2A'], shape: 'chunk', size: [2.2, 3.6] },
-    marsh:    { n: 22, colors: ['#F7B7D2', '#F9E79F', '#BDE7C9', '#FFFFFF'], shape: 'chunk', size: [3, 4.6] },
-    cinnamon: { n: 60, colors: ['#9A6534', '#7D4E26'], shape: 'dot', size: [.6, 1.1] },
-    caramel:  { n: 0, colors: ['#B5702A'], shape: 'swirl' },
-  };
-
-  function tubSVG(p) {
-    const r = rng(p.id);
-    const W = 160, H = 100;
-    const c = p.colores && p.colores.length ? p.colores : ['#F6E7C1'];
-    let s = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><rect width="${W}" height="${H}" fill="${c[0]}"/>`;
-
-    // Varios sabores en la misma bandeja: franjas con borde ondulado
-    for (let i = 1; i < c.length; i++) {
-      const x0 = (W / c.length) * i + (r() * 8 - 4);
-      let d = `M${x0} -2`;
-      for (let y = 0; y <= H + 10; y += 10) d += ` Q${x0 + (y / 10 % 2 ? 6 : -6)} ${y - 5} ${x0 + (r() * 4 - 2)} ${y}`;
-      d += ` L${W + 2} ${H + 2} L${W + 2} -2 Z`;
-      s += `<path d="${d}" fill="${c[i]}"/>`;
-    }
-
-    // Surcos del helado servido con la máquina
-    const rows = 5;
-    for (let i = 0; i < rows; i++) {
-      const y = 10 + i * (H - 14) / (rows - 1);
-      const amp = 4 + r() * 3, per = 22 + r() * 10, ph = r() * per;
-      let d = `M-6 ${y}`;
-      for (let x = -6; x <= W + 6; x += per / 2) {
-        const k = Math.round((x + ph) / (per / 2)) % 2 ? amp : -amp;
-        d += ` Q${x + per / 4} ${y + k} ${x + per / 2} ${y}`;
-      }
-      s += `<path d="${d}" fill="none" stroke="rgba(40,20,0,.12)" stroke-width="9" transform="translate(0 3)" stroke-linecap="round"/>`;
-      s += `<path d="${d}" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="4" stroke-linecap="round"/>`;
-    }
-
-    // Toppings
-    const t = TOPPINGS[p.topping];
-    if (t && t.shape === 'swirl') {
-      for (let i = 0; i < 3; i++) {
-        const y = 18 + i * 30 + r() * 8;
-        s += `<path d="M${-5 + r() * 20} ${y} C ${40 + r() * 20} ${y - 18}, ${80 + r() * 20} ${y + 18}, ${165} ${y - 4}" fill="none" stroke="${t.colors[0]}" stroke-opacity=".75" stroke-width="${3 + r() * 2}" stroke-linecap="round"/>`;
-      }
-    } else if (t) {
-      for (let i = 0; i < t.n; i++) {
-        const x = 4 + r() * (W - 8), y = 4 + r() * (H - 8);
-        const z = t.size[0] + r() * (t.size[1] - t.size[0]);
-        const col = t.colors[Math.floor(r() * t.colors.length)];
-        const rot = Math.round(r() * 180);
-        if (t.shape === 'dot') s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${z.toFixed(1)}" fill="${col}"/>`;
-        else if (t.shape === 'seed') s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(z * 1.6).toFixed(1)}" ry="${z.toFixed(1)}" fill="${col}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-        else if (t.shape === 'flake') s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(z * 2).toFixed(1)}" height="${(z / 2.4).toFixed(1)}" rx="1" fill="${col}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-        else if (t.shape === 'nut') s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(z * 1.3).toFixed(1)}" ry="${z.toFixed(1)}" fill="${col}" stroke="rgba(0,0,0,.12)" stroke-width=".6" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-        else if (t.shape === 'blob') s += `<path d="M${x} ${y - z} q ${z} ${z * .2} ${z * .9} ${z} q ${-z * .3} ${z} ${-z} ${z * .7} q ${-z * .9} ${-z * .4} ${-z * .6} ${-z * 1.2} Z" fill="${col}"/>`;
-        else s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${z.toFixed(1)}" height="${(z * .8).toFixed(1)}" rx="${(z / 4).toFixed(1)}" fill="${col}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-      }
-    }
-
-    // Brillo de la vitrina
-    s += `<rect width="${W}" height="${H}" fill="url(#nato-sheen)"/></svg>`;
-    return s;
-  }
-
-  // Degradado compartido por todas las bandejas
-  document.body.insertAdjacentHTML('afterbegin',
-    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
-    '<linearGradient id="nato-sheen" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>' +
-    '<stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient></defs></svg>');
-
-  const CHERRY = '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M58 62c6-22 22-40 50-48" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M20 60c4-12 22-16 36-10 14 6 18 20 12 34-6 14-22 20-36 14C18 92 15 74 20 60Z" fill="currentColor"/></svg>';
-
-  /* ---------- Pedido ---------- */
-
-  // Consentimiento: 'aceptado' guarda el pedido en el navegador; 'rechazado' o sin respuesta, solo en esta visita.
-  let consentimiento = null;
-  try { consentimiento = localStorage.getItem(CONSENT_KEY); } catch (_) {}
-
-  const pedido = new Map();
-  if (consentimiento === 'aceptado') {
-    try {
-      const guardado = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      for (const [id, n] of guardado) if (porId.has(id) && n > 0) pedido.set(id, Math.min(99, n | 0));
-    } catch (_) { /* sin almacenamiento: el pedido vive solo en esta visita */ }
-  }
-
-  function guardar() {
-    if (consentimiento !== 'aceptado') return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...pedido])); } catch (_) {}
-  }
-
-  function setCantidad(id, n) {
-    n = Math.max(0, Math.min(99, n));
-    if (n === 0) pedido.delete(id); else pedido.set(id, n);
-    guardar();
-    pintarAcciones(id);
-    pintarCarrito();
-  }
-
-  /* ---------- Vitrina ---------- */
-
-  const grid = $('[data-grid]');
-  const tarjetas = new Map();
-
-  function tarjeta(p) {
-    const li = document.createElement('li');
-    li.className = 'card';
-    li.dataset.id = p.id;
-    const tags = [`<span class="tag">${BASES[p.base]}</span>`];
-    if (p.popular) tags.unshift('<span class="tag tag--pop">Más pedido</span>');
-    if (p.premium) tags.push('<span class="tag">Premium</span>');
-    if (!p.disponible) tags.push('<span class="tag tag--encargo">Por encargo</span>');
-    const nombreCompleto = p.base === 'vegetal' ? `${p.nombre} con leche vegetal` : p.nombre;
-    li.innerHTML = `
-      <div class="tub">${tubSVG(p)}<span class="tub__pick">${CHERRY}</span></div>
-      <div class="card__top">
-        <h3 class="card__name">${nombreCompleto}</h3>
-        <p class="card__price">${soles(p.precio)} <small>bandeja</small></p>
-      </div>
-      ${p.nota ? `<p class="card__note">${p.nota}</p>` : ''}
-      <div class="tags">${tags.join('')}</div>
-      <div class="card__actions" data-actions></div>`;
-    return li;
-  }
-
-  function pintarAcciones(id, enfocar) {
-    const li = tarjetas.get(id);
-    if (!li) return;
-    const box = $('[data-actions]', li);
-    const n = pedido.get(id) || 0;
-    const p = porId.get(id);
-    const nombre = p.base === 'vegetal' ? `${p.nombre} con leche vegetal` : p.nombre;
-    const yaEsStepper = !!$('.stepper', box);
-    if (n === 0) {
-      box.innerHTML = `<button type="button" class="btn btn--line" data-add="${id}">Agregar <span class="visually-hidden">${nombre}</span></button>`;
-      if (enfocar || yaEsStepper && box.contains(document.activeElement)) $('button', box).focus();
-    } else if (yaEsStepper) {
-      $('output', box).textContent = bandejas(n);
-    } else {
-      const teniaFoco = box.contains(document.activeElement);
-      box.innerHTML = `<div class="stepper" role="group" aria-label="Bandejas de ${nombre}">
-        <button type="button" data-step="-1" data-id="${id}" aria-label="Quitar una bandeja de ${nombre}">−</button>
-        <output aria-live="polite">${bandejas(n)}</output>
-        <button type="button" data-step="1" data-id="${id}" aria-label="Agregar una bandeja de ${nombre}">+</button></div>`;
-      if (teniaFoco) $('[data-step="1"]', box).focus();
-    }
-  }
-
-  catalogo.forEach(p => {
-    const li = tarjeta(p);
-    tarjetas.set(p.id, li);
-    grid.appendChild(li);
-    pintarAcciones(p.id);
-  });
-
-  // Datos del hero
-  if (catalogo.length) {
-    $$('[data-count-sabores]').forEach(el => (el.textContent = catalogo.length));
-    $$('[data-precio-min]').forEach(el => (el.textContent = Math.min(...catalogo.map(p => p.precio))));
-  }
-
-  const estado = { filtro: 'popular', q: '', orden: 'nombre' };
-  const ORDENES = {
-    nombre: (a, b) => normal(a.nombre).localeCompare(normal(b.nombre), 'es') || a.base.localeCompare(b.base),
-    popular: (a, b) => a.rank - b.rank,
-    'precio-asc': (a, b) => a.precio - b.precio || ORDENES.nombre(a, b),
-    'precio-desc': (a, b) => b.precio - a.precio || ORDENES.nombre(a, b),
-  };
-
-  function pasaFiltro(p) {
-    const f = estado.filtro;
-    if (f === 'crema' || f === 'agua' || f === 'vegetal') { if (p.base !== f) return false; }
-    else if (f === 'peruano' && !p.peruano) return false;
-    else if (f === 'popular' && !p.popular) return false;
-    if (estado.q) {
-      const texto = normal(`${p.nombre} ${BASES[p.base]} ${p.base === 'vegetal' ? 'vegano' : ''}`);
-      return estado.q.split(/\s+/).every(w => texto.includes(w));
-    }
-    return true;
-  }
-
-  function aplicar() {
-    const lista = [...catalogo].sort(ORDENES[estado.orden]);
-    let visibles = 0;
-    for (const p of lista) {
-      const li = tarjetas.get(p.id);
-      const ok = pasaFiltro(p);
-      li.hidden = !ok;
-      if (ok) visibles++;
-      grid.appendChild(li);
-    }
-    $('[data-result-count]').textContent = visibles === catalogo.length
-      ? `${visibles} sabores`
-      : `${visibles} de ${catalogo.length} sabores`;
-    $('[data-empty]').hidden = visibles > 0;
-  }
-
-  $$('[data-filter]').forEach(btn => btn.addEventListener('click', () => {
-    estado.filtro = btn.dataset.filter;
-    $$('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    aplicar();
-  }));
-  const buscador = $('[data-search]');
-  buscador.addEventListener('input', () => { estado.q = normal(buscador.value.trim()); aplicar(); });
-  const orden = $('[data-sort]');
-  orden.addEventListener('change', () => { estado.orden = orden.value; aplicar(); });
-  $('[data-clear]').addEventListener('click', () => {
-    estado.filtro = 'todos'; estado.q = ''; buscador.value = '';
-    $$('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === 'todos')));
-    aplicar(); buscador.focus();
-  });
-  aplicar();
-
-  /* ---------- Agregar y cambiar cantidades ---------- */
-
-  const toast = $('[data-toast]');
-  let toastTimer;
-  function avisar(msg) {
-    toast.textContent = msg;
-    toast.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('is-on'), 2400);
-  }
-
-  const cartBtn = $('[data-open-cart]');
-  function rebote() {
-    cartBtn.classList.remove('is-bumped');
-    void cartBtn.offsetWidth;
-    cartBtn.classList.add('is-bumped');
-  }
-
-  document.addEventListener('click', e => {
-    const add = e.target.closest('[data-add]');
-    if (add) {
-      const p = porId.get(add.dataset.add);
-      if (!p) return;
-      const enGrid = !!add.closest('[data-actions]');
-      if (enGrid) {
-        // el foco pasa al botón + del nuevo contador
-        add.blur();
-        pedido.set(p.id, (pedido.get(p.id) || 0) + 1);
-        guardar();
-        const box = add.closest('[data-actions]');
-        pintarAcciones(p.id);
-        $('[data-step="1"]', box)?.focus();
-        pintarCarrito();
-      } else {
-        setCantidad(p.id, (pedido.get(p.id) || 0) + 1);
-      }
-      rebote();
-      avisar(`Agregaste ${p.nombre} a tu pedido`);
-      return;
-    }
-    const step = e.target.closest('[data-step]');
-    if (step) {
-      const id = step.dataset.id;
-      const n = (pedido.get(id) || 0) + Number(step.dataset.step);
-      setCantidad(id, n);
-      if (n <= 0 && step.closest('[data-actions]')) $('[data-actions] button', tarjetas.get(id))?.focus();
-      return;
-    }
-    const quitar = e.target.closest('[data-remove]');
-    if (quitar) {
-      const p = porId.get(quitar.dataset.remove);
-      setCantidad(p.id, 0);
-      avisar(`Quitaste ${p.nombre} de tu pedido`);
-      ($('[data-lines] button') || $('[data-goto-vitrina]'))?.focus();
+  const abrirPedido = () => { pintarPedido(); if (!cj.open) cj.showModal(); };
+  const agregar = (k, n = 1) => { pedido[k] = (pedido[k] || 0) + n; salvar(); };
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest('[data-agregar]');
+    if (a) { agregar(a.dataset.agregar); a.closest('dialog')?.close(); if ('abre' in a.dataset) abrirPedido(); else avisar(`Agregado. Llevas ${cuenta()} ${cuenta() === 1 ? 'bandeja' : 'bandejas'}.`); return; }
+    if (e.target.closest('[data-abrir=pedido]')) { abrirPedido(); return; }
+    const p = e.target.closest('[data-presentacion]');
+    if (p) {
+      try { const d = await catalogo(), s = d.sabores[p.dataset.presentacion], m = Math.round(s.precio * (100 - d.descuento)) / 100;
+        $('[data-presentaciones]').innerHTML = `<h2 id="pres-t">${esc(s.nombre)}</h2><table class="tabla"><thead><tr><th scope="col">Presentación</th><th scope="col">Unidad</th><th scope="col">Por mayor</th></tr></thead><tbody><tr><th scope="row">Bandeja de ${d.litros} litros</th><td>${soles(s.precio)}</td><td><span class="precio"><s>${soles(s.precio)}</s> <strong>${soles(m)}</strong></span></td></tr></tbody></table><p class="fino">El precio por mayor depende de la cantidad.</p><div class="fila"><button type="button" class="btn" data-agregar="${esc(p.dataset.presentacion)}">Agregar</button><a class="btn btn--linea" href="/helados-artesanales/${esc(s.slug)}/">Ver detalles</a></div>`;
+        $('#presentaciones').showModal();
+      } catch { avisar('No pudimos cargar las presentaciones. Vuelve a intentar.'); }
     }
   });
+  salvar();
 
-  /* ---------- Carrito ---------- */
+  // Aviso de guardado
+  const g = $('[data-galletas]');
+  if (!respuesta()) g.hidden = false;
+  $('[data-galletas-si]').addEventListener('click', () => { responder('aceptado'); g.hidden = true; salvar(); });
+  $('[data-galletas-no]').addEventListener('click', () => { responder('rechazado'); guardado.quitar(K); g.hidden = true; });
 
-  const lineas = $('[data-lines]');
-  function pintarCarrito() {
-    let total = 0, unidades = 0;
-    const filas = [];
-    for (const [id, n] of pedido) {
-      const p = porId.get(id);
-      const nombre = p.base === 'vegetal' ? `${p.nombre} con leche vegetal` : p.nombre;
-      total += p.precio * n; unidades += n;
-      filas.push(`<li class="line">
-        <span class="line__swatch">${tubSVG(p)}</span>
-        <div><p class="line__name">${nombre}</p><p class="line__unit">${soles(p.precio)} por bandeja</p></div>
-        <p class="line__sum">${soles(p.precio * n)}</p>
-        <div class="stepper" role="group" aria-label="Bandejas de ${nombre}">
-          <button type="button" data-step="-1" data-id="${id}" aria-label="Quitar una bandeja de ${nombre}">−</button>
-          <output>${bandejas(n)}</output>
-          <button type="button" data-step="1" data-id="${id}" aria-label="Agregar una bandeja de ${nombre}">+</button>
-        </div>
-        <button type="button" class="line__remove" data-remove="${id}">Quitar</button>
-      </li>`);
-    }
-    // conservar el foco si estaba en un botón del carrito
-    const activo = document.activeElement;
-    const clave = activo && lineas.contains(activo) ? [activo.dataset.id, activo.dataset.step] : null;
-    lineas.innerHTML = filas.join('');
-    if (clave && clave[0]) {
-      const btn = $(`[data-id="${clave[0]}"][data-step="${clave[1]}"]`, lineas);
-      if (btn) btn.focus();
-    }
-    const vacio = pedido.size === 0;
-    $('[data-cart-empty]').hidden = !vacio;
-    $('[data-order-form]').hidden = vacio;
-    $('[data-cart-foot]').hidden = vacio;
-    $('[data-total]').textContent = soles(total);
-    $('[data-cart-count]').textContent = unidades;
-    cartBtn.setAttribute('aria-label', `Mi pedido, ${bandejas(unidades)}`);
-  }
-  pintarCarrito();
+  $('[data-galletas-abrir]').addEventListener('click', () => { g.hidden = false; $('[data-galletas-si]').focus(); });
 
-  const drawer = $('#carrito');
-  const scrim = $('[data-scrim]');
-  const fondo = [$('main'), $('.topbar'), $('.footer')];
-  let abridor = null;
+  // Galería
+  const visor = $('#visor'); let fotos = [], fi = 0;
+  const verFoto = (n) => { fi = (n + fotos.length) % fotos.length; const im = $('[data-visor-img]'); im.src = fotos[fi][0]; im.alt = fotos[fi][1]; $('[data-visor-txt]').textContent = fotos.length > 1 ? `${fotos[fi][1]} (${fi + 1} de ${fotos.length})` : fotos[fi][1]; };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-galeria]'); if (b) { fotos = JSON.parse(b.dataset.galeria); verFoto(0); visor.showModal(); } const m = e.target.closest('[data-foto]'); if (m) verFoto(fi + Number(m.dataset.foto)); });
+  visor.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') verFoto(fi + 1); if (e.key === 'ArrowLeft') verFoto(fi - 1); });
+  let x0; visor.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true }); visor.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) verFoto(fi + (dx < 0 ? 1 : -1)); });
 
-  function abrir() {
-    abridor = document.activeElement;
-    scrim.hidden = false;
-    drawer.classList.add('is-open');
-    drawer.setAttribute('aria-hidden', 'false');
-    cartBtn.setAttribute('aria-expanded', 'true');
-    fondo.forEach(el => el && (el.inert = true));
-    document.body.classList.add('is-locked');
-    drawer.focus();
-  }
-  function cerrar() {
-    scrim.hidden = true;
-    drawer.classList.remove('is-open');
-    drawer.setAttribute('aria-hidden', 'true');
-    cartBtn.setAttribute('aria-expanded', 'false');
-    fondo.forEach(el => el && (el.inert = false));
-    document.body.classList.remove('is-locked');
-    if (abridor && document.contains(abridor)) abridor.focus();
-  }
-  cartBtn.addEventListener('click', abrir);
-  $('[data-close-cart]').addEventListener('click', cerrar);
-  scrim.addEventListener('click', cerrar);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('is-open')) cerrar(); });
-  $('[data-goto-vitrina]').addEventListener('click', () => {
-    cerrar();
-    $('#vitrina').scrollIntoView();
-    buscador.focus({ preventScroll: true });
-  });
-
-  /* ---------- Enviar por WhatsApp ---------- */
-
-  const wa = texto => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
-  $$('[data-wa]').forEach(a => (a.href = wa(a.dataset.wa)));
-  $$('[data-year]').forEach(el => (el.textContent = new Date().getFullYear()));
-
-  /* ---------- Aviso de cookies ---------- */
-
-  const aviso = $('[data-cookies]');
-  function mostrarAviso(enfocar) {
-    aviso.hidden = false;
-    if (enfocar) $('[data-cookies-accept]', aviso).focus();
-  }
-  function cerrarAviso(valor) {
-    consentimiento = valor;
-    try { localStorage.setItem(CONSENT_KEY, valor); } catch (_) {}
-    if (valor === 'aceptado') {
-      guardar();
-      avisar('Listo. Guardaremos tu pedido en este navegador.');
-    } else {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-      avisar('Listo. Tu pedido no se guardará al cerrar la página.');
-    }
-    const teniaFoco = aviso.contains(document.activeElement);
-    aviso.hidden = true;
-    if (teniaFoco) cartBtn.focus();
-  }
-  $('[data-cookies-accept]').addEventListener('click', () => cerrarAviso('aceptado'));
-  $('[data-cookies-reject]').addEventListener('click', () => cerrarAviso('rechazado'));
-  $$('[data-cookie-settings]').forEach(b => b.addEventListener('click', () => mostrarAviso(true)));
-  if (!consentimiento) mostrarAviso(false);
-
-  $('[data-send]').addEventListener('click', () => {
-    const form = $('[data-order-form]');
-    const datos = new FormData(form);
-    const tipo = datos.get('tipo') || 'para mi casa';
-    const nombre = (datos.get('nombre') || '').toString().trim();
-    const distrito = (datos.get('distrito') || '').toString().trim();
-    let total = 0;
-    const filas = [...pedido].map(([id, n]) => {
-      const p = porId.get(id);
-      const nom = p.base === 'vegetal' ? `${p.nombre} con leche vegetal` : p.nombre;
-      total += p.precio * n;
-      return `• ${bandejas(n)} de ${nom} (${soles(p.precio)} c/u) = ${soles(p.precio * n)}`;
+  // Libro de Reclamaciones
+  const f = $('[data-libro]');
+  if (f) {
+    const apo = $('[data-apoderado]', f), men = $('[data-menor]', f), er = $('[data-error]', f);
+    const menor = () => { apo.hidden = !men.checked; $$('input', apo).forEach((i) => { i.disabled = !men.checked; }); };
+    men.addEventListener('change', menor); menor();
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); er.hidden = true; $$('[aria-invalid]', f).forEach((i) => i.removeAttribute('aria-invalid'));
+      const b = Object.fromEntries(new FormData(f)); b.menor = men.checked; b.conforme = f.conforme.checked;
+      const btn = $('button.btn', f); btn.disabled = true;
+      try {
+        const r = await fetch('/api/reclamos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }), d = await r.json();
+        if (r.ok) { location.href = d.hoja; return; }
+        er.textContent = d.error; er.hidden = false; const c = d.campo && f.elements[d.campo]; if (c?.setAttribute) { c.setAttribute('aria-invalid', 'true'); c.focus(); }
+      } catch { er.textContent = 'No hay conexión. Tus datos siguen aquí, vuelve a intentar.'; er.hidden = false; }
+      btn.disabled = false;
     });
-    const texto = [
-      `Hola Nato Helados, quiero hacer un pedido ${tipo}:`,
-      '',
-      ...filas,
-      '',
-      `Total: ${soles(total)}`,
-      nombre ? `Nombre: ${nombre}` : null,
-      distrito ? `Distrito de entrega: ${distrito}` : null,
-    ].filter(l => l !== null).join('\n');
-    window.open(wa(texto), '_blank', 'noopener');
-  });
+  }
+  $('[data-imprimir]')?.addEventListener('click', () => print());
+
+  // En el celular, el candado se esconde al bajar para no tapar botones
+  if (matchMedia('(max-width: 700px)').matches) { let y0 = scrollY; addEventListener('scroll', () => { if (Math.abs(scrollY - y0) < 12) return; $('[data-admin]').classList.toggle('fuera', scrollY > y0 && scrollY > 200); y0 = scrollY; }, { passive: true }); }
+
+  // Panel de administrador: se carga solo cuando se necesita
+  const v = new URL(document.currentScript?.src || $('script[src^="/js/app.js"]').src).search;
+  $('[data-admin]').addEventListener('click', () => import('/js/admin.js' + v).then((m) => m.abrir()).catch(() => avisar('No se pudo abrir el panel. Vuelve a intentar.')));
 })();

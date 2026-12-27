@@ -1,0 +1,90 @@
+# código|nombre|tipo (c crema, a agua, v leche vegetal)|peruano (1/0)|color del helado|ingredientes (uno o dos)|descripción corta
+AGUA|Aguaymanto|c|1|#F0B23C|aguaymanto|Crema con aguaymanto, dulce y ácida a la vez.
+ALGA|Algarrobina|c|1|#B9814F|algarroba|Crema con algarrobina del norte peruano.
+AMAR|Amarena|c|0|#F3E3DC|amarena|Crema suave veteada con cereza amarena.
+CAPU|Capuccino|c|0|#C49A72|cafe|Café y leche, como tu taza de la mañana.
+CHCP|Chocochip|c|0|#F6EAD3|chip|Crema de vainilla con chips de chocolate.
+FRES|Fresa|c|0|#F1A5AE|fresa|Crema de fresa, la clásica de siempre.
+LUCU|Lúcuma|c|1|#E3A04A|lucuma|Crema de lúcuma, el sabor más peruano.
+MENC|Mentachip|c|0|#A9DCC0|menta,chip|Menta fresca con chips de chocolate.
+CHIR|Chirimoya|c|1|#F3EEDC|chirimoya|Crema de chirimoya, dulce y aromática.
+COCO|Coco|c|0|#FAF7F0|coco|Crema de coco con textura suave.
+STRC|Stracciatella|c|0|#F7F0E2|chocolate|Crema de leche con hilos de chocolate.
+FROZ|Frozen|c|0|#9FD3E8|malvavisco|Leche condensada y marshmallow: una nube celeste de sabor.
+GUAN|Guanábana|c|1|#F5F3EA|guanabana|Crema de guanábana, fresca y ligera.
+MANG|Mango|a|0|#F5A623|mango|Mango al agua, sin leche en la base.
+MARA|Maracuyá|a|1|#F2B21D|maracuya|Maracuyá al agua, bien ácido y refrescante.
+BROW|Brownie|c|0|#7B4B33|brownie|Chocolate con trozos de brownie.
+OREO|Oreo|c|0|#E9E4DE|galleta|Crema con galleta de chocolate.
+PISC|Pisco sour|a|1|#EFE9B9|pisco,limon|Suave y refrescante, para los que aman lo diferente.
+RONP|Ron con pasas|c|0|#EAD3AE|pasas|Crema al ron con pasas.
+CHOC|Chocolate cacao|c|0|#6A3F2B|cacao|Chocolate intenso, con cacao.
+TRAM|Tramontana|c|0|#F2E2C4|chocolate,caramelo|Crema con dulce de leche y chocolate.
+TFSR|Trisabor de fresa|c|0|#F1A5AE|fresa,vainilla|Tres sabores en una bandeja, con fresa.
+VAIN|Vainilla|c|0|#F8EBC6|vainilla|Crema de vainilla, combina con todo.
+ARAN|Arándano|c|0|#8E7FB8|arandano|Cremoso, intenso y hecho a mano.
+BANS|Banana split|c|0|#F6E3A1|banana,cereza|Plátano, crema y cereza, como la copa clásica.
+CHOM|Chocomaní|c|0|#8A5A3C|mani,chocolate|Chocolate con maní tostado.
+FRUB|Frutos del bosque|c|0|#B5648F|mora,frambuesa|El arte de lo natural hecho helado.
+TOCI|Tocino del cielo|c|1|#EDBE5A|caramelo|Inspirado en el postre de yema y caramelo.
+QHEA|Queso helado|c|1|#F9F1E0|canela|El clásico arequipeño, con canela.
+TCHC|Trisabor de chocolate|c|0|#8A5A3C|chocolate|Tres chocolates en una sola bandeja.
+LUCA|Lúcuma con almendras|c|1|#E3A04A|lucuma,almendra|Lúcuma cremosa con almendra crocante.
+FRRO|Frutos rojos, línea comercial|c|0|#D4657C|frambuesa,cereza|Crema con frutos rojos.
+CHCA|Chococashú, línea comercial|c|0|#8A5A3C|cashu,chocolate|Chocolate con cashús.
+SELN|Selva negra|c|0|#7B4B33|cereza,chocolate|Chocolate y cereza, como la torta.
+PIST|Pistacho|c|0|#B9C77D|pistacho|Crema de pistacho, sabor pleno.
+CDAA|Cerveza de arándano|a|0|#7E5C9A|arandano|Helado al agua con cerveza de arándano.
+MAMC|Maracumango, línea comercial|c|0|#F4B13E|maracuya,mango|Maracuyá y mango en versión cremosa.
+PANT|Panetón|c|1|#F0D49B|paneton|La Navidad en bandeja, con frutas confitadas y pasas.
+PECA|Pecanas|c|0|#D9B48A|pecana|Crema con pecanas crocantes.
+DUPE|Dulce pecado|c|0|#8A5A3C|chocolate,caramelo|Una mezcla golosa de la casa.
+VAAL|Vainilla con almendras|c|0|#F8EBC6|almendra,vainilla|Vainilla suave con almendra.
+MASO|Maracuyá sour|a|1|#F2C445|maracuya,pisco|Maracuyá en versión sour, al agua.
+SNIC|Snickers|c|0|#C99561|mani,caramelo|Chocolate, caramelo y maní.
+MAMO|Maracumango|a|0|#F5A81E|mango,maracuya|Maracuyá y mango al agua.
+PIEL|Pie de limón|c|0|#F3EFB4|limon,suspiro|Limón, galleta y merengue.
+RPEP|Ron con pasas especial|c|0|#E3C391|pasas|Nuestra versión especial al ron con pasas.
+EUCP|Eucalipto con piña|a|0|#DDE39A|eucalipto,pina|Piña con un toque fresco de eucalipto.
+TUJA|Turrón con jalea de arándano|c|1|#E9C08A|turron,arandano|Turrón y jalea de arándano en crema.
+DOCA|Dolce capriccio|c|0|#F0D3BE|caramelo,chip|Una receta de la casa, dulce y cremosa.
+FCHP|Fresa chips|c|0|#F1A5AE|fresa,chip|Fresa con chips de chocolate.
+PISO|Pitahaya sour|a|1|#D9588F|pitahaya,pisco|Pitahaya en versión sour, al agua.
+PIFR|Pitahaya con fresa|c|0|#E98BA8|pitahaya,fresa|Pitahaya y fresa en crema.
+COLV|Coco con leche vegetal|v|0|#FAF7F0|coco|Coco preparado con leche vegetal.
+FBLV|Frutos del bosque con leche vegetal|v|0|#A8557F|mora,frambuesa|Frutos del bosque con leche vegetal.
+VALV|Vainilla con leche vegetal|v|0|#F8EBC6|vainilla|Vainilla preparada con leche vegetal.
+LULV|Lúcuma con leche vegetal|v|1|#E3A04A|lucuma|Lúcuma preparada con leche vegetal.
+MGFR|Mango con frambuesa|c|0|#F4B26A|mango,frambuesa|Mango dulce con frambuesa ácida.
+LUCB|Lúcuma con brownie|c|1|#DB9A48|lucuma,brownie|Lúcuma con trozos de brownie.
+A94|Alfajor|c|1|#EBCB9C|alfajor|Crema con alfajor y manjar.
+TURR|Turrón|c|1|#E6B877|turron|Inspirado en el turrón de octubre.
+COCA|Cocada|c|1|#EAD0A0|coco,caramelo|Coco y manjar, como la cocada.
+CHEF|Cheesecake de fresa|c|0|#F6D9D5|fresa,queso|Crema de queso con fresa.
+PICO|Piña colada|a|0|#F7EDB5|pina,coco|Piña y coco, puro verano.
+CHEM|Cheesecake de maracuyá|c|0|#F7E1A0|maracuya,queso|Crema de queso con maracuyá.
+FRRF|Frutos rojos con fresa|c|0|#DD7387|fresa,frambuesa|Frutos rojos con más fresa.
+YOAR|Yogurt con arándano|c|0|#C9BBDD|arandano|Yogurt fresco con arándano.
+SULI|Suspiro limeño|c|1|#E8C594|suspiro,canela|Manjar, merengue y canela.
+STEL|Siete semillas con lúcuma|c|1|#D79C54|semillas,lucuma|Lúcuma con siete semillas.
+FRMA|Fresa con maracuyá|c|0|#F2A886|fresa,maracuya|Dulce y ácido, fresa y maracuyá.
+LUFR|Lúcuma con frambuesa|c|1|#E0975A|lucuma,frambuesa|Lúcuma cremosa con frambuesa.
+CHPI|Chiripiña|a|1|#F3EDC0|chirimoya,pina|Chirimoya y piña al agua.
+PIDU|Pistacho Dubái|c|0|#A9B866|pistacho,chocolate|Pistacho y chocolate, estilo Dubái.
+QARE|Queso arequipeño|c|1|#F6EAD0|canela,coco|Receta inspirada en el queso helado de Arequipa.
+MANI|Maní|c|0|#D8AE78|mani|Crema de maní tostado.
+AMLV|Amarena con leche vegetal|v|0|#F0DCD6|amarena|Amarena preparada con leche vegetal.
+CMLV|Chocomaní con leche vegetal|v|0|#8A5A3C|mani,chocolate|Chocolate y maní con leche vegetal.
+CCLV|Chocolate cacao con leche vegetal|v|0|#6A3F2B|cacao|Chocolate intenso con leche vegetal.
+CHFB|Cheesecake de frutos del bosque|c|0|#E3C1D4|mora,queso|Crema de queso con frutos del bosque.
+MOIM|Morado imperial|c|1|#8C5A8E|maiz,mora|Una receta morada de la casa.
+BOSN|Bosque nevado|c|0|#D7B9CF|mora,frambuesa|Crema clara con frutos del bosque.
+CAST|Choco castaña|c|1|#8A5A3C|castana,chocolate|Chocolate con castaña.
+VACA|Vainilla con cashú|c|0|#F6E8C5|cashu,vainilla|Vainilla con cashús.
+CCAS|Chocolate con cashú|c|0|#7B4B33|cashu,cacao|Chocolate con cashús enteros.
+FRLV|Fresa con leche vegetal|v|0|#F1A5AE|fresa|Fresa preparada con leche vegetal.
+MARE|Misti arequipeño|c|1|#F1E2CC|canela,chocolate|Un homenaje a Arequipa en crema.
+CHMO|Chicha morada|a|1|#7A2F5C|maiz,canela|Maíz morado, canela y clavo, al agua.
+MZMO|Maíz morado|a|1|#6A2A57|maiz|Maíz morado al agua, sabor bien peruano.
+QACH|Queso acholado|c|1|#F3E3C3|canela,pisco|Queso helado con un giro acholado.
+AENC|Arequipeña encantada|c|1|#F0DDC0|canela,cereza|Receta de la casa con aire arequipeño.

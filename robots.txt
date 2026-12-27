@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://nato-helados.github.io/landing-page-store/sitemap.xml

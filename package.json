@@ -1,0 +1,12 @@
+{
+  "name": "natohelados-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply natohelados --local && wrangler dev",
+    "test": "node --test pruebas/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

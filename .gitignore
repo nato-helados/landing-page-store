@@ -2,19 +2,18 @@
 # Se ignora todo por defecto y solo se suben los archivos de la web listados abajo.
 /*
 
-# Páginas publicadas (generadas por scripts/build_page.py)
-!/index.html
-!/404.html
-!/sitemap.xml
-!/robots.txt
-
-# Fuentes de la web
-!/plantilla.html
-!/plantilla-404.html
+# Código de la web
+!/src/
 !/css/
 !/js/
 !/assets/
+!/migraciones/
+!/pruebas/
 !/scripts/
+!/_headers
+!/manifiesto.webmanifest
+!/package.json
+!/package-lock.json
 
 # Documentación y configuración del repositorio
 !/README.md

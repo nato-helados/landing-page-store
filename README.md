@@ -1,47 +1,39 @@
 # Nato Helados: tienda web
 
-Página principal estilo e-shop, hecha en HTML, CSS y JavaScript sin dependencias.
-Abre `index.html` en el navegador. Es un solo archivo con todo incrustado (estilos, código,
-catálogo, fuentes e imágenes), así que funciona aunque se abra sola, se copie o se adjunte.
-
-## Cómo editar
-1. Cambia `plantilla.html`, `css/styles.css`, `js/app.js` o lo que haya en `assets/`.
-2. Regenera las páginas: `python3 scripts/build_page.py` (arma `index.html`, `404.html` y `sitemap.xml`).
-3. No edites `index.html` ni `404.html` a mano: el script los sobrescribe.
-4. Si publicas con un dominio propio, cambia `SITE_URL` en `scripts/build_page.py` para que el sitemap apunte a él.
+Web de Nato Helados en https://natohelados.whapgo.com. Es un Worker de Cloudflare que arma las páginas con los datos de una base D1. No usa frameworks.
 
 ## Qué hay
-- `index.html`: la página lista para abrir o publicar (generada).
-- `plantilla.html`: la estructura de la página (inicio, vitrina, fotos, negocios, contacto).
-- `404.html` / `plantilla-404.html`: página para enlaces que no existen, con el mismo estilo.
-- `sitemap.xml`: mapa del sitio para buscadores (generado).
-- `.gitignore`: solo deja subir los archivos de la web; el Excel y cualquier otro archivo quedan fuera.
-- `css/styles.css`: estilos. Colores del logo: verde `#0A4C28` y celeste `#A5CCD1`.
-- `js/app.js`: filtros (abre en "Los más pedidos"), búsqueda, orden, carrito, aviso de cookies y envío del pedido por WhatsApp al 967 163 777. El pedido solo se guarda en el navegador si el visitante acepta el aviso de cookies.
-- `assets/catalogo.js`: los 89 sabores con ventas en 2026, sacados de la hoja INVENTARIO del Excel.
-- `assets/img/`: logo sin fondo y fotos tomadas de Instagram y TikTok de @natohelados.
-- `assets/fonts/`: Grandstander y Bricolage Grotesque (licencia SIL OFL), servidas localmente.
+- `src/`: el Worker.
+  - `datos.js`: dirección, teléfonos, menú, servicios, preguntas, ciudades y galerías. **Los textos se editan aquí.**
+  - `paginas.js`, `plantilla.js`: las páginas. `seo.js`: datos para Google y asistentes de IA, `sitemap.xml`, `robots.txt` y `llms.txt`.
+  - `reclamos.js`: Libro de Reclamaciones. `api.js`: panel de administrador y reclamos. `arte.js`: dibujo de respaldo para sabores nuevos sin foto.
+  - `catalogo-base.js` y `version.js`: generados, no se editan a mano.
+- `css/`, `js/`: estilos y código del navegador.
+- `assets/sabores/`: círculos de cada sabor (mitad helado, mitad ingrediente). `assets/fotos/`: portada, servicios y "Recién salidos". `assets/galeria/`: fotos de "Encuéntranos". `assets/img/`: logo y fotos originales de redes.
+- `migraciones/`: tablas de la base. `pruebas/`: pruebas automáticas.
 
-## Actualizar el catálogo
+## Precios, stock y nombres
+Se cambian en la web: candado de la esquina inferior izquierda, usuario `admin`. El cambio se ve en menos de un minuto.
+La carga inicial salió de la hoja INVENTARIO del Excel. Para regenerarla: `python3 scripts/build_catalog.py "NATO HELADOS oficial 26.xlsm"`. Eso no modifica una base que ya tiene sabores.
+
+## Probar en tu computadora
 ```
-python3 scripts/build_catalog.py "NATO HELADOS oficial 26.xlsm"
+npm install
+npm run dev
+npm test
 ```
-Luego corre `python3 scripts/build_page.py` para que el cambio llegue a `index.html`.
-Toma precio por bandeja y stock de INVENTARIO. Sabor con stock = disponible; sin stock = "por encargo".
-Para un sabor nuevo, agrega su código en `SABORES` dentro del script (nombre, color, topping).
+En local no hay administrador hasta crear uno con `scripts/clave-admin.mjs`.
 
-## Pendiente
-- Las fotos vienen de capturas de las redes (480×600). Para producción conviene usar los originales.
-- El pedido no cobra en línea: arma el mensaje y lo abre en WhatsApp.
+## Publicar
+Cada push a `main` se publica solo con Workers Builds. `wrangler.jsonc` corre `scripts/build_page.py`, que arma `dist/`.
+- Deploy command en el panel: `npx wrangler deploy`. Build command: vacío.
+- Al pasar a natohelados.com, cambia `SITIO` en `wrangler.jsonc` y agrega el dominio en el panel del Worker.
 
-## Despliegue en Cloudflare Workers
-Cada push a `main` se publica solo, con Workers Builds. Configuración en el panel del Worker
-(Settings → Build):
-- Build command: puede quedar vacío. `wrangler.jsonc` ya le indica a Wrangler que corra
-  `python3 scripts/build_page.py` antes de desplegar.
-- Deploy command: `npx wrangler deploy`
-- Root directory: vacío (raíz del repositorio)
-- Variable de build `SITE_URL`: la dirección pública del sitio, para el sitemap y robots.txt.
+## Agregar fotos a una galería
+1. Sube la imagen como `assets/galeria/<galeria>-<número>.webp`, con el número siguiente.
+2. Agrega su texto en `GALERIAS`, dentro de `src/datos.js`, en el mismo orden.
 
-El build arma `dist/` solo con `index.html`, `404.html`, `sitemap.xml` y `robots.txt`;
-plantillas, scripts y demás archivos no se publican. La configuración está en `wrangler.jsonc`.
+## Imágenes de los sabores
+La mitad del helado sale de fotos del taller. En los sabores que aún no tienen foto propia se usa la textura de otra foto con el color del sabor.
+El ingrediente es una foto (lúcuma y galleta) o un render 3D propio. Son imágenes referenciales.
+Tipografía: Montserrat, licencia SIL OFL.
